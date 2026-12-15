@@ -22,11 +22,11 @@ const roles=[
 <section id="inicio"><div><small><i></i> Disponível para projetos PJ</small>
 <h1>Desenvolvedor<br/>Full Stack <em>& IA</em></h1>
 <p>Sou Rafael Oliveira, de Teresina. Desenvolvo aplicativos, sistemas web e agentes de IA. Trabalho da arquitetura à manutenção em produção.</p>
-<div class="actions"><a class="cta" href="mailto:rafaelkefren@gmail.com">Falar sobre um projeto ↗</a><a href="./Curriculo_Rafael_Oliveira.pdf">Currículo PDF ↓</a></div></div>
+<div class="actions"><a class="cta" href="https://wa.me/5586995743202">Falar pelo WhatsApp ↗</a><a href="./Curriculo_Rafael_Oliveira.pdf">Currículo PDF ↓</a></div></div>
 <svg viewBox="0 0 400 390" aria-hidden="true"><g transform="translate(200 195) rotate(-32)" fill="none" stroke="currentColor" stroke-width="1.35">{Array.from({length:37},(_,i)=><ellipse cx={0} cy={0} rx="157" ry="71" transform={'rotate('+(i*3.6)+') translate('+(i-18)*1.6+' 0)'}/>)}</g></svg></section>
 <section id="projetos"><h2>Projetos selecionados</h2><div class="grid">{projects.map(([name,type,title,text,tech,imgs,url],i)=><article><div class={'media m'+i}>{imgs.map((image,index)=><button aria-label={'Ampliar imagem de '+name+' '+(index+1)}><img loading="lazy" src={'./'+image+'.png'} alt={name==='Aurelia'?'Interface da Aurelia com conversa desfocada':name+' — tela '+(index+1)}/></button>)}</div><div class="row"><h3>{name}</h3><small>{type}</small></div><strong>{title}</strong><p>{text}</p><div class="tech">{tech}</div>{url&&<a href={url}>{i===2?'Conhecer a Flatt':'Ver no Google Play'} ↗</a>}</article>)}</div><a href="./Portfolio_Rafael_Oliveira.pdf">Baixar portfólio em PDF ↓</a></section>
 <section id="experiencia"><h2>Experiência</h2>{roles.map(([org,role,dates,work])=><div class="role"><b>{org}</b><div><strong>{role}</strong><p>{work}</p></div><span>{dates}</span></div>)}</section>
-<footer id="contato"><small>Teresina, PI · Atendimento remoto</small><h2>Vamos conversar?</h2><div class="actions"><a href="mailto:rafaelkefren@gmail.com">rafaelkefren@gmail.com ↗</a><a href="https://www.linkedin.com/in/rafael-oliveira-01188829a/">LinkedIn ↗</a></div></footer>
+<footer id="contato"><small>Teresina, PI · Atendimento remoto</small><h2>Vamos conversar?</h2><div class="actions"><a href="https://wa.me/5586995743202">WhatsApp (86) 99574-3202 ↗</a><a href="mailto:rafaelkefren@gmail.com">rafaelkefren@gmail.com ↗</a><a href="https://www.linkedin.com/in/rafael-oliveira-01188829a/">LinkedIn ↗</a></div></footer>
 </main><dialog aria-label="Imagem ampliada"><button aria-label="Fechar">×</button><img alt=""/></dialog>
 <script is:inline>
 const modal=document.querySelector('dialog');
