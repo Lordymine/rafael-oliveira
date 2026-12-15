@@ -51,17 +51,72 @@ for(const sign of [1,-1])for(let i=0;i<52;i++){
 }
 for(let i=0;i<60;i++){const x=rand(W);disc(x,149+rand(5),6+rand(8),6)}
 import sharp from 'sharp'
-const palette=colors.map(c=>Buffer.from(c.slice(1)+'ff','hex'))
-const blank=Buffer.alloc(4)
-const raw=Buffer.concat(pixels.flat().map(i=>palette[i]??blank))
-const png=await sharp(raw,{raw:{width:W,height:H,channels:4}}).png({palette:true}).toBuffer()
+async function render(ink:string[], night=false){
+ const palette=ink.map(c=>Buffer.from(c.slice(1)+'ff','hex'))
+ const blank=Buffer.alloc(4)
+ const raw=Buffer.concat(pixels.flat().map((i,p)=>{
+   const x=p%W,y=Math.floor(p/W)
+   if(night){
+     if(i<0 && rand(115)===0)return palette[8]
+     if(i===7 && y<82 && (x-158)**2+(y-44)**2<27**2)return blank
+     if((y===91 && x%6===0)||(y===20&&x>104&&x<123)|| (y===82 && [46,87,146,191].includes(x)))return palette[8]
+   }
+   return palette[i]??blank
+ }))
+ const png=await sharp(raw,{raw:{width:W,height:H,channels:4}}).png({palette:true}).toBuffer()
+ return 'data:image/png;base64,'+png.toString('base64')
+}
+const day=await render(colors)
+const night=await render(['#30466a','#39567a','#2b4762','#51808d','#23616a','#15384a','#091e31','#ffcf83','#ffdf97','#172943'],true)
 ---
-<div class="scene">
-<img width="232" height="144" src={'data:image/png;base64,'+png.toString('base64')} alt="Ponte Estaiada de Teresina sobre o rio Poti ao pôr do sol, em pixel art"/>
-<svg viewBox="0 0 232 144" aria-hidden="true" shape-rendering="crispEdges">
- <path class="birds" fill="none" stroke="#164a41" stroke-width="1.2" d="M64 43h2v1h1v1h1v-1h1v-1h2m5-6h2v1h1v1h1v-1h1v-1h2m-4 13h2v1h2v-1h2"/>
-</svg></div>
+<div id="poti" class="scene">
+ <img width="232" height="144" src={day} alt="Ponte Estaiada de Teresina sobre o rio Poti em pixel art"/>
+ <img class="night" width="232" height="144" src={night} alt=""/>
+ <svg viewBox="0 0 232 144" aria-hidden="true" shape-rendering="crispEdges">
+  <path class="birds" fill="none" stroke="#164a41" stroke-width="1.2" d="M64 43h2v1h1v1h1v-1h1v-1h2m5-6h2v1h1v1h1v-1h1v-1h2m-4 13h2v1h2v-1h2"/>
+  <path class="waves" stroke="#fff4d6" d="M49 119h10m10 7h15m47-8h9m8 12h15m-60 4h8m52-11h6"/>
+ </svg>
+ <button id="play"><svg width="17" height="14" viewBox="0 0 17 14" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 2h13v2h1v4h1v5h-4v-2h-2V9H6v2H4v2H0V8h1V4h1zM4 4v2H2v1h2v2h1V7h2V6H5V4zm7 2v2h2V6zm2-2v2h2V4z"/></svg><span>Jogar</span></button>
+ <button id="light" aria-label="Cena noturna" aria-pressed="false" title="Alternar dia e noite"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1A9 9 0 1 0 19 11A8 8 0 0 1 10 1Z"/></svg></button>
+ <canvas hidden width="928" height="576" tabindex="0" aria-label="Capivara do Poti. Pule os troncos com espaço, seta para cima ou toque. Escape para sair."></canvas>
+ <button hidden id="exit" aria-label="Sair do jogo">×</button>
+ <span role="status"></span>
+</div>
+<script>
+const scene=document.querySelector<HTMLElement>('#poti')!
+const light=scene.querySelector('button#light')!
+light.addEventListener('click',()=>{
+ const dark=scene.classList.toggle('dark')
+ light.setAttribute('aria-pressed',String(dark))
+ light.querySelector('path')!.setAttribute('d',dark?'M10 4a6 6 0 1 0 .01 0M9 0h2v3H9zm0 17h2v3H9zM0 9h3v2H0zm17 0h3v2h-3zM3 2l2 2-1 1-2-2zm12 14 1-1 2 2-1 1zM2 17l2-2 1 1-2 2zM15 4l2-2 1 1-2 2z':'M10 1A9 9 0 1 0 19 11A8 8 0 0 1 10 1Z')
+})
+const play=scene.querySelector<HTMLButtonElement>('#play')!
+play.onclick=async()=>{
+ play.disabled=true
+ try{(await import('./game.js')).start(scene)}
+ catch{play.querySelector('span')!.textContent='Tentar de novo'}
+ finally{play.disabled=false}
+}
+</script>
 <style>
-.scene{position:relative}img{width:100%;height:auto;image-rendering:pixelated;display:block}svg{position:absolute;inset:0;width:100%}
-@media(prefers-reduced-motion:no-preference){.birds{animation:glide 10s ease-in-out infinite alternate}@keyframes glide{to{transform:translate(13px,-6px)}}}
+.scene{position:relative;isolation:isolate}
+img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.night,.scene>svg,canvas{position:absolute;inset:0;width:100%}
+.night{background:#142640;opacity:0;border-radius:10px 10px 0 0}
+.dark .night{opacity:1}.dark .birds{stroke:#fce4af}
+.scene button{position:absolute;top:8px;cursor:pointer;background:#faf9f3;color:#103a32;border:1px solid #103a3250;border-radius:20px;height:36px;padding:0 12px;font:700 13px Manrope,sans-serif}
+.scene button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px}
+#play{left:8px}#exit,#light{right:8px;width:36px;padding:0;font-size:24px}
+.scene button:hover,.scene button:focus-visible{background:#ffcf83;color:#103a32}
+canvas{cursor:pointer;touch-action:manipulation}
+canvas:focus-visible{outline:2px solid #cf7811}
+[role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){
+.night{transition:opacity .65s}
+.birds{animation:glide 10s ease-in-out infinite alternate}
+.waves{animation:ripple 3s steps(6) infinite alternate}
+@keyframes glide{to{transform:translate(13px,-6px)}}
+@keyframes ripple{to{transform:translateX(7px);opacity:.2}}
+}
 </style>
+
