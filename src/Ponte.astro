@@ -1,0 +1,63 @@
+---
+// A compact pixel grid drawn at build time. Paths are grouped by ink.
+const colors=['#e1ede3','#bfd9cc','#8eb8a5','#528d7b','#26715f','#164a41','#103a32','#ffb964','#fff4d6','#faf9f3']
+const W=232,H=144
+const pixels=Array.from({length:H},()=>Array<number>(W).fill(-1))
+let seed=64
+function rand(n:number){seed=(1664525*seed+1013904223)>>>0;return Math.floor(n*seed/4294967296)}
+function box(x:number,y:number,w:number,h:number,c:number){
+ for(let j=Math.max(0,y);j<Math.min(y+h,H);j++)pixels[j].fill(c,Math.max(0,x),Math.min(W,x+w))
+}
+function disc(x:number,y:number,r:number,c:number){
+ for(let v=-r;v<=r;v++){const u=Math.round(Math.sqrt(r*r-v*v)); box(x-u,y+v,2*u+1,1,c)}
+}
+function wire(x:number,y:number,X:number,Y:number,c:number){
+ const n=Math.max(Math.abs(x-X),Math.abs(y-Y))
+ for(let t=0;t<=n;t++)box(x+Math.round((X-x)*t/n),y+Math.round((Y-y)*t/n),1,1,c)
+}
+disc(169,53,28,7)
+for(const [x,y,w] of [[10,48,46],[43,26,30],[142,37,20],[181,59,46],[161,18,18],[9,64,21]]){
+ box(x,y,w,2,0);box(x+5,y-2,w-11,2,0);box(x+10,y-4,Math.floor(w/3),2,0);box(x+3,y+4,9,1,1)
+}
+for(let i=0;i<2;i++){
+ for(let x=0;x<W;){
+ const w=4+rand(11),h=4+rand(13)+((x>32&&x<82)||(x>170&&x<213)?rand(22):0)
+ const y=100-h+i*10
+ box(x,y,w,h,1+i);box(x,y,2,h,2+i);box(x+2,y-2,w-4,2,1+i)
+ for(let a=x+3;a<x+w-1;a+=3)for(let b=y+2;b<100;b+=4)box(a,b,1,2,rand(5)?0:8)
+ x+=w+rand(3)
+ }}
+for(let x=0;x<W;x+=3)disc(x,101-rand(4),4+rand(4),3)
+for(let x=0;x<W;x+=4)disc(x,105-rand(4),4,4)
+box(0,107,W,37,1)
+for(let x=0;x<W;x++)box(x,107,1,rand(8),3)
+for(let i=0;i<210;i++)box(rand(W),110+rand(34),rand(16)+1,1,rand(3))
+for(let i=0;i<46;i++)box(145+rand(35),109+rand(34),3+rand(19),1,rand(2)?7:8)
+for(let s of [-1,1])for(let i=0;i<9;i++)wire(113+s*2,33+i*4,113+s*(94-i*9),90,3)
+for(let x of [18,67,105,118,159,209]){box(x,93,4,18,5);box(x-2,93,8,4,5);box(x+2,98,2,12,3);box(x-2,110,9,2,6)}
+for(let y=26;y<94;y++){
+ const dx=Math.round((y-26)/12)
+ box(111-dx,y,3,1,5);box(113+dx,y,3,1,4);box(115+dx,y,1,1,6)
+}
+box(112,9,3,19,5);box(110,16,7,10,5);box(105,18,17,7,6);box(102,19,23,4,4);box(104,20,19,1,8);box(102,23,23,1,6);box(107,25,13,2,5)
+box(0,90,W,4,6);box(0,91,W,1,3);box(0,87,W,1,4)
+for(let x=0;x<W;x+=5)box(x,88,1,2,5)
+for(let x of [43,84,143,188]){box(x,82,1,8,5);box(x,82,4,1,5)}
+for(let x of [54,138,148,192]){box(x,88,7,2,6);box(x+1,87,4,1,5);box(x+5,88,2,1,7)}
+for(const sign of [1,-1])for(let i=0;i<52;i++){
+ const x=sign===1?i:231-i,y=78+Math.round(i*.97)+rand(8)
+ disc(x,y,rand(7)+3,4);box(x,y,1,144-y,5);disc(x,y+11,6,5)
+ if(i<37)disc(x,y+26,10,6)
+}
+for(let i=0;i<60;i++){const x=rand(W);disc(x,149+rand(5),6+rand(8),6)}
+const ink=colors.map(()=>'')
+for(let y=0;y<H;y++)for(let x=0;x<W;){let j=x+1,c=pixels[y][x];while(j<W&&pixels[y][j]===c)j++;if(c>=0)ink[c]+='M'+x+' '+y+'h'+(j-x)+'v1H'+x+'Z';x=j}
+---
+<svg viewBox="0 0 232 144" role="img" aria-label="Ponte Estaiada de Teresina sobre o rio Poti ao pôr do sol, em pixel art" shape-rendering="crispEdges">
+ {ink.map((d,i)=><path d={d} fill={colors[i]}/>)}
+ <path class="birds" fill="none" stroke="#164a41" stroke-width="1.2" d="M64 43h2v1h1v1h1v-1h1v-1h2m5-6h2v1h1v1h1v-1h1v-1h2m-4 13h2v1h2v-1h2"/>
+</svg>
+<style>
+svg{display:block;width:100%}
+@media(prefers-reduced-motion:no-preference){.birds{animation:glide 10s ease-in-out infinite alternate}@keyframes glide{to{transform:translate(13px,-6px)}}}
+</style>
