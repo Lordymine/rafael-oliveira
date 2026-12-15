@@ -1,0 +1,142 @@
+---
+const roles=[
+ ['Epic Games','Senior Software Engineer','jul 2026 – atual','Desenvolvimento da Unreal Engine para aplicações gráficas em tempo real.'],
+ ['LuminaSoft','Cofundador','abr 2026 – atual','Arquitetura de sistemas de baixa latência e decisões técnicas de produto.'],
+ ['NexIA Lab','Tech Lead','fev – mar 2026','Liderança técnica de projetos com agentes de IA, RAG, observabilidade e CI/CD.'],
+ ['Tigoo Studios','Head Developer','set 2025 – jan 2026','Desenvolvimento de serviços de alto tráfego com Node.js.'],
+ ['Grupo Loyalty','Desenvolvedor Backend','jun 2024 – jan 2026','Arquitetura de serviços com alto volume de requisições simultâneas.'],
+ ['SEGA CO., Japão','Desenvolvedor de jogos sênior','set 2023 – mar 2024','Desenvolvi mecânicas de jogo e sistemas de física para Sonic Superstars em contrato indireto.'],
+ ['PlayZone Games','Desenvolvedor de jogos','jan 2023 – jan 2024','Desenvolvi de ponta a ponta as versões 1 e 2 de ApeFarm, jogo com NFTs na BNB Smart Chain (BSC).']
+]
+const startYears=roles.map(([, ,dates])=>dates.match(/\d{4}/)![0])
+const years=[...new Set(startYears)]
+---
+<section id="experiencia" aria-labelledby="career-title">
+  <div class="guide">
+    <h2 id="career-title">Experiência</h2>
+    <nav aria-label="Experiências por ano de início">
+      {years.map(year=><a href={'#ano-'+year}>{year}</a>)}
+    </nav>
+  </div>
+  <ol role="list">
+    {roles.map(([org,role,dates,work],i)=>(
+      <li data-year={startYears[i]} id={startYears[i]!==startYears[i-1]?'ano-'+startYears[i]:undefined}>
+        <div class="position">
+          <h3>{org}</h3>
+          <span>{dates}</span>
+        </div>
+        <strong>{role}</strong>
+        <p>{work}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  const timeline=document.querySelector<HTMLElement>('#experiencia ol')!
+  const jobs=Array.from(timeline.querySelectorAll('li'))
+  const years=document.querySelectorAll('#experiencia nav a')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let stops:number[]=[]
+  let active=-1
+  let frame=0
+  let origin=0
+  let travel=0
+  function update(){
+    frame=0
+    const limit=stops[stops.length-1]
+    const distance=origin-timeline.getBoundingClientRect().top
+    const fraction=travel>0?Math.min(1,Math.max(0,distance/travel)):0
+    let progress=fraction*limit
+    if(travel<1){
+      const target=jobs.findIndex(job=>job.id && '#'+job.id===location.hash)
+      if(target>=0)progress=stops[target]
+    }
+    let next=0
+    const tolerance=travel>0?Math.max(1,limit/travel):0
+    while(next+1<jobs.length && stops[next+1]<=progress+tolerance) next++
+    if(active!==next){
+      jobs[active]?.classList.remove('current')
+      jobs[next].classList.add('current')
+      active=next
+      for(const a of years){
+        if(a.getAttribute('href')==='#ano-'+jobs[next].dataset.year)a.setAttribute('aria-current','location')
+        else a.removeAttribute('aria-current')
+      }
+    }
+    timeline.style.setProperty('--progress',String((reduced.matches?stops[next]:progress)/limit))
+  }
+  function measure(){
+    stops=jobs.map(job=>job.offsetTop)
+    const limit=stops[stops.length-1]
+    const top=timeline.getBoundingClientRect().top
+    const section=timeline.closest('section')!
+    origin=top-section.getBoundingClientRect().top+parseFloat(getComputedStyle(section).scrollMarginTop)
+    // Spread the stops across the available scroll distance on tall screens.
+    const room=document.documentElement.scrollHeight-innerHeight-scrollY-top+origin
+    travel=Math.max(0,Math.min(limit,room))
+    timeline.style.setProperty('--length',limit+'px')
+    jobs.forEach((job,i)=>{
+      const offset=origin+stops[i]*(1-travel/limit)
+      job.style.scrollMarginTop=offset+'px'
+    })
+    schedule()
+  }
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(update)
+  }
+  measure()
+  const observer=new ResizeObserver(measure)
+  observer.observe(timeline)
+  observer.observe(document.body)
+  window.addEventListener('scroll',schedule,{passive:true})
+  window.addEventListener('resize',measure)
+  window.addEventListener('hashchange',schedule)
+  reduced.addEventListener('change',schedule)
+</script>
+<style>
+  #experiencia{
+    display:grid;grid-template-columns:34% 1fr;gap:5%;align-items:start;
+    border-top:1px solid #afc3b6;padding:58px 0 75px;scroll-margin-top:78px
+  }
+  .guide{position:sticky;top:105px}
+  h2,h3,p,ol{margin:0}
+  h2{font-size:clamp(39px,4vw,58px);font-weight:730;line-height:1.03;letter-spacing:-.055em}
+  nav{display:flex;gap:clamp(12px,1.8vw,28px);margin-top:18px}
+  a{font:500 15px/1.3 Consolas,monospace;text-decoration:none;color:#50685e;padding:12px 1px;position:relative}
+  a::after{content:'';position:absolute;bottom:5px;left:0;right:0;height:2px;background:#00634e;transform:scaleX(0);transform-origin:left}
+  a:hover,a[aria-current]{color:#00634e}
+  a:hover::after,a[aria-current]::after{transform:scaleX(1)}
+  a:focus-visible{outline:3px solid #b25900;outline-offset:2px}
+  ol{position:relative;list-style:none;padding:0;--axis:15px}
+  ol::before,ol::after{content:'';position:absolute;left:6px;top:var(--axis);width:2px;height:var(--length,0);background:#d0dbd2}
+  ol::after{background:#006e56;transform:scaleY(var(--progress,0));transform-origin:top}
+  li{position:relative;z-index:1;padding:0 0 46px 42px;scroll-margin-top:clamp(184px,30vh,240px)}
+  li:last-child{padding-bottom:0}
+  li::before{content:'';position:absolute;left:0;top:calc(var(--axis) - 7px);width:10px;height:10px;border-radius:50%;border:2px solid #658678;background:#faf9f3;box-shadow:0 0 0 4px #faf9f3}
+  li:has(~.current)::before{background:#006e56;border-color:#006e56}
+  .current::before{background:#006e56;border-color:#faf9f3;box-shadow:0 0 0 2px #006e56,0 0 0 6px #faf9f3}
+  .position{display:flex;gap:16px;justify-content:space-between;align-items:center}
+  h3{font-size:clamp(23px,2.1vw,30px);letter-spacing:-.04em;font-weight:730;line-height:1.1}
+  .current h3{color:#00634e}
+  span{font:500 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.04em;color:#386152}
+  strong{display:block;margin:8px 0 4px;font-size:16px;font-weight:700}
+  p{color:#374f47;max-width:56ch}
+  @media(max-width:820px){
+    #experiencia{display:block;padding:31px 0 45px}
+    .guide{position:static}
+    nav{margin:10px 0 24px;gap:26px}
+    ol{--axis:10px}
+    li{padding:0 0 36px 30px}
+    .position{flex-direction:column-reverse;align-items:start;gap:7px}
+    strong{font-size:15px}
+    p{font-size:15px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    a::after,li::before,h3{transition:transform .2s,background-color .2s,box-shadow .2s,color .2s}
+    @supports(animation-timeline:view()){
+      li{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+      @keyframes reveal{from{opacity:.55;translate:0 8px}}
+    }
+  }
+</style>
+
