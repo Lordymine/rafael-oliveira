@@ -5,7 +5,7 @@ const bank='M286 -100 C380 44 211 82 293 204 S318 306 291 366 S301 433 338 495'
 const roads='M-80 384H240M360 384H680M-80 0H240M360 0H680M0 -100V490M600 -100V490M-80 192H680M-80 48H680M-80 336H680M0 384L240 192M360 240L600 48M240 -100V490M360 -100V490'
 ---
 <figure id="routes">
-  <button class="map" aria-label="Alterar destino da rota simulada" aria-describedby="directions">
+  <button class="map" aria-describedby="directions">
     <svg viewBox="0 0 600 384" aria-hidden="true" width="600" height="384">
       <defs>
         <pattern id="blocks" width="120" height="96" patternUnits="userSpaceOnUse">
@@ -49,6 +49,7 @@ const roads='M-80 384H240M360 384H680M-80 0H240M360 0H680M0 -100V490M600 -100V49
       </g>
     </svg>
     <span class="distance">Simulação · <b aria-live="polite">{start.length}</b></span>
+    <span class="sr">Alterar destino da rota</span>
   </button>
   <figcaption><span id="directions">Toque em uma rua para ver a rota mais curta.</span>
     <button class="reset" aria-label="Restaurar rota inicial" title="Restaurar rota inicial">↺</button>
@@ -90,6 +91,7 @@ const roads='M-80 384H240M360 384H680M-80 0H240M360 0H680M0 -100V490M600 -100V49
   button:focus-visible{outline:3px solid #b25900;outline-offset:4px}
   .map{width:100%;display:block;position:relative;cursor:crosshair}
   svg{display:block;width:100%;height:auto;border-radius:6px}
+  .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .distance{position:absolute;bottom:5%;left:4%;padding:6px 12px;background:#103a32;color:#faf9f3;font:500 13px/1.5 Consolas,monospace;border-radius:3px}
   figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#386152}
   .reset{font:24px/1 Arial,sans-serif;width:40px;height:42px;flex:none}
