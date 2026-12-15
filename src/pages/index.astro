@@ -1,5 +1,6 @@
 ---
-import Ponte from '../Ponte.astro'
+import Routes from '../Routes.astro'
+import Contact from '../Contact.astro'
 import Experience from '../Experience.astro'
 const play='https://play.google.com/store/apps/details?id='
 const projects=[
@@ -24,13 +25,16 @@ const areas=['App e operações','App de meditação','Plataforma de IA','Automa
 <a class="pdf" href="./Curriculo_Rafael_Oliveira.pdf">Currículo ↓</a>
 </header>
 <section class="intro">
-<div>
-<div class="eyebrow">Desenvolvedor full stack</div>
-<h1>Rafael <em>Oliveira</em></h1>
-<p>Desenvolvo aplicativos, sistemas web e agentes de IA. Também trabalhei nas mecânicas e na física de Sonic Superstars.</p>
-<a class="cta" href="https://wa.me/5586995743202">Falar pelo WhatsApp <span>↗</span></a>
-</div>
-<figure><Ponte/><figcaption>Teresina, Piauí <span>Disponível para projetos PJ</span></figcaption></figure>
+  <div>
+    <div class="eyebrow">Desenvolvedor full stack</div>
+    <h1>Rafael <em>Oliveira</em></h1>
+    <p>Desenvolvo sites, aplicativos e agentes de IA para empresas. Também trabalhei nas mecânicas e na física de <strong>Sonic Superstars</strong>.</p>
+    <div class="links">
+      <a class="cta" href="#contato">Falar sobre um projeto <span>↓</span></a>
+      <a href="#projetos">Ver trabalhos</a>
+    </div>
+  </div>
+  <Routes/>
 </section>
 <section id="projetos">
 <div class="heading"><h2>Projetos</h2><a href="./Portfolio_Rafael_Oliveira.pdf">Portfólio em PDF ↓</a></div>
@@ -55,7 +59,7 @@ const areas=['App e operações','App de meditação','Plataforma de IA','Automa
 </details>)}
 </div></section>
 <Experience/>
-<footer id="contato"><small>Teresina, PI · Atendimento remoto</small><h2>Vamos <em>conversar?</em></h2><div class="actions"><a href="./Curriculo_Rafael_Oliveira.pdf">Currículo ↓</a><a href="https://wa.me/5586995743202">WhatsApp (86) 99574-3202 ↗</a><a href="mailto:rafaelkefren@gmail.com">rafaelkefren@gmail.com ↗</a><a href="https://www.linkedin.com/in/rafael-oliveira-01188829a/">LinkedIn ↗</a></div></footer>
+<Contact/>
 </main><dialog aria-label="Imagem ampliada"><button aria-label="Fechar">×</button><img alt=""/></dialog>
 <script is:inline>
 const items=[...document.querySelectorAll('.index details')]
@@ -101,34 +105,34 @@ main{width:min(1170px,89%);margin:auto}
 a{color:#00634e;font-size:15px;font-weight:750;text-decoration-thickness:1px;text-underline-offset:5px}
 a:hover{color:#102f28;text-decoration-thickness:2px}
 :focus-visible{outline:3px solid #b25900;outline-offset:5px}
-header,nav,.actions,.heading,figcaption{display:flex;align-items:center;gap:30px}
-header,.heading,figcaption{justify-content:space-between}
+header,nav,.links,.heading{display:flex;align-items:center;gap:30px}
+header,.heading{justify-content:space-between}
 header{height:83px;border-bottom:1px solid #bbc9be}
 header a{text-decoration:none;color:inherit}
 nav a:hover,.pdf:hover{text-decoration:underline}
 .brand{font-size:37px;font-weight:800;letter-spacing:-.09em;line-height:1;padding:0 5px 9px 0}
 .brand span{color:#008269}
 .pdf{color:#00634e}
-.intro{display:grid;grid-template-columns:1.08fr 1fr;gap:4%;align-items:center;padding:clamp(55px,6vw,85px) 0}
-.eyebrow,figcaption,small{font:500 12px/1.5 Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#386152}
+.intro{display:grid;grid-template-columns:43% 52%;justify-content:space-between;align-items:center;padding:clamp(48px,5vw,80px) 0}
+.eyebrow,small{font:500 12px/1.5 Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#386152}
 .eyebrow{font-size:14px;letter-spacing:.1em}
 h1,h2,h3{margin:0;line-height:1.03;font-weight:730;letter-spacing:-.055em}
-h1{font-size:clamp(52px,6.3vw,86px);margin:19px 0}
+h1{font-size:clamp(78px,8.1vw,115px);margin:20px 0 25px;line-height:.92}
+h1 em{display:block;margin-top:.06em}
+.links{gap:24px;flex-wrap:wrap}
+.links .cta{gap:14px}
+.intro strong{font-weight:730;color:#102f28}
 em{font:420 1.08em/.95 Newsreader,Georgia,serif;color:#006e56;letter-spacing:-.05em}
 p{color:#374f47;margin:12px 0 18px}
-.intro p{font-size:clamp(17px,1.48vw,20px);max-width:485px;letter-spacing:-.02em;margin:0 0 29px}
+.intro p{font-size:clamp(17px,1.37vw,19px);max-width:445px;letter-spacing:-.02em;margin:0 0 29px}
 .cta{display:inline-flex;align-items:center;gap:25px;color:white;background:#124838;padding:13px 21px;border-radius:4px;text-decoration:none}
 .cta span{font-size:20px;line-height:1}
 .cta:hover{background:#00674f;color:white}
-figure{margin:0}
-figcaption{margin-top:12px;font-size:11px;gap:5px}
-section:not(.intro),footer{border-top:1px solid #afc3b6;padding:42px 0 78px}
+section:not(.intro){border-top:1px solid #afc3b6;padding:42px 0 78px}
 h2{font-size:clamp(39px,4vw,58px)}
 .heading{margin-bottom:35px}
 button{border:0;padding:0;background:none;cursor:zoom-in}
 .tech{color:#386152;font-size:14px;margin-bottom:13px}
-footer h2{margin:20px 0 30px}
-.actions{flex-wrap:wrap}
 dialog{background:transparent;border:none;padding:0}
 dialog img{max-width:89vw;max-height:82vh;display:block}
 dialog::backdrop{background:#071717e8}
@@ -136,21 +140,23 @@ dialog button{position:fixed;right:16px;top:8px;font-size:36px;color:white;curso
 @media(max-width:820px){
 main{width:90%}header{height:68px;gap:10px}nav{gap:18px}header a:not(.brand){font-size:14px}
 .intro{grid-template-columns:1fr;gap:0}
-.intro{padding:46px 0 31px}
-h1{font-size:13vw;margin:16px 0}
+.intro{padding:34px 0 20px;gap:30px}
+h1 em{display:inline}
+.intro p{max-width:580px}
+.links{gap:17px}
+.links a{font-size:14px}
+.links .cta{padding:12px 15px}
+h1{font-size:min(13vw,90px);margin:18px 0}
 .eyebrow{font-size:12px}
 .intro p{margin-bottom:19px}
-figure{margin:27px auto 0;width:min(100%,480px)}
-figcaption{font-size:10px;margin-top:9px}
 .heading{gap:12px;margin-bottom:23px}.heading a{font-size:13px}
-section:not(.intro),footer{padding:31px 0 45px}
-.actions{gap:19px}
+section:not(.intro){padding:31px 0 45px}
 }
 @media(max-width:550px){header .pdf{display:none}nav{gap:12px}header nav a:not(.brand){font-size:12px}h3{font-size:32px}.caption span{font-size:10px}.brand{font-size:31px}.heading h2{font-size:34px}}
 
 
 header{position:sticky;top:0;background:#faf9f3;box-shadow:0 0 0 100vmax #faf9f3;clip-path:inset(0 -100vmax);z-index:5;height:68px}
-section,footer,details,.index{scroll-margin-top:78px}
+section,details,.index{scroll-margin-top:78px}
 nav a{position:relative}
 nav a::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:2px;background:#00705a;transform:scaleX(0);transform-origin:left}
 nav a[aria-current],summary:hover,details[open] summary{color:#00634e}
@@ -188,8 +194,10 @@ nav a::after,.media img,summary{transition:transform .25s,color .25s}
 details[open] .stage,details[open] .info{animation:enter .32s ease-out}
 @keyframes enter{from{opacity:.3;transform:translateY(9px)}}
 @supports(animation-timeline:view()){
-.heading,footer h2{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+.heading{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
 }
 }
+@media(max-width:370px){.links{gap:12px}.links a{font-size:12px}.links .cta{gap:6px;padding:11px 12px}}
+@media(min-width:821px) and (max-width:1020px){.links{gap:14px}.links a{font-size:13px}.links .cta{padding:12px 14px}}
 </style>
 </body></html>

@@ -1,0 +1,98 @@
+---
+import { initial,route } from './streets.js'
+const start=route(initial[0],initial[1])
+const bank='M286 -100 C380 44 211 82 293 204 S318 306 291 366 S301 433 338 495'
+const roads='M-80 384H240M360 384H680M-80 0H240M360 0H680M0 -100V490M600 -100V490M-80 192H680M-80 48H680M-80 336H680M0 384L240 192M360 240L600 48M240 -100V490M360 -100V490'
+---
+<figure id="routes">
+  <button class="map" aria-label="Alterar destino da rota simulada" aria-describedby="directions">
+    <svg viewBox="0 0 600 384" aria-hidden="true" width="600" height="384">
+      <defs>
+        <pattern id="blocks" width="120" height="96" patternUnits="userSpaceOnUse">
+          <rect width="120" height="96" fill="#f9f9ee"/>
+          <g fill="#dce4d8">
+            <rect x="3" y="3" width="54" height="42" rx="4"/>
+            <rect x="63" y="3" width="54" height="42" rx="4"/>
+            <rect x="3" y="51" width="54" height="42" rx="4"/>
+            <rect x="63" y="51" width="54" height="42" rx="4"/>
+          </g>
+          <path fill="#ccd9ce" d="M8 8h18v11H8zm21 0h22v30H40V19H29zM8 23h22v16H8zM68 8h12v30H68zm16 0h27v13H84zm0 16h18v15H84zM8 56h42v9H8zm0 13h12v18H8zm16 0h27v18H24zm44-13h26v13H68zm30 0h13v31H98zM68 73h26v14H68z"/>
+        </pattern>
+        <g id="park">
+          <rect x="3" y="3" width="54" height="42" rx="4" fill="#a8cdaa"/>
+          <path d="M6 45L53 3M25 25L3 6" stroke="#deebd1" stroke-width="2"/>
+          <path d="M10 21h8v8h-8zm23 3h9v9h-9zm12 6h7v7h-7zM25 9h6v6h-6z" fill="#76ad86"/>
+        </g>
+      </defs>
+      <g id="city" transform="rotate(-12 300 192)">
+        <rect x="-80" y="-100" width="760" height="600" fill="url(#blocks)"/>
+        {[[0,48],[60,96],[120,96],[180,288],[60,336],[360,0],[420,48],[480,288],[540,192],[360,288],[420,336]].map(([x,y])=><use href="#park" x={x} y={y}/>)}
+        <rect x="240" y="-100" width="120" height="600" fill="#b9d6b4"/>
+        <g fill="none">
+          <path d={bank} stroke="#92bb94" stroke-width="78"/>
+          <path d={bank} stroke="#e4edce" stroke-width="64"/>
+          <path d={bank} stroke="#75b8b4" stroke-width="57"/>
+          <path d={bank} stroke="#95cbc5" stroke-width="47"/>
+          <path d={roads} stroke="#c2cfc0" stroke-width="13"/>
+          <path d={roads} stroke="#fffdf6" stroke-width="10"/>
+          <path d="M0 384L240 192M360 240L600 48" stroke="#dccaa5" stroke-width="2"/>
+          <g stroke="#fffdf6" stroke-width="13"><path id="trace" d={start.path} stroke-linejoin="round"/></g>
+          <use id="trail" href="#trace" stroke="#00644e" stroke-width="7" stroke-linejoin="round"/>
+        </g>
+        <circle cx="120" cy="192" r="22" fill="#00644e" opacity=".16"/>
+        <circle cx="120" cy="192" r="11" fill="#00644e" stroke="#fff" stroke-width="4"/>
+        <g id="pin" transform={'translate('+start.end+') rotate(12)'}>
+          <ellipse rx="12" ry="4" fill="#164a41" opacity=".2"/>
+          <path d="M0 0C-4-5-17-18-17-28a17 17 0 1 1 34 0C17-18 4-5 0 0Z" fill="#ffb45e" stroke="#103a32" stroke-width="3"/>
+          <circle cy="-28" r="6" fill="#103a32"/>
+        </g>
+      </g>
+    </svg>
+    <span class="distance">Simulação · <b aria-live="polite">{start.length}</b></span>
+  </button>
+  <figcaption><span id="directions">Toque em uma rua para ver a rota mais curta.</span>
+    <button class="reset" aria-label="Restaurar rota inicial" title="Restaurar rota inicial">↺</button>
+  </figcaption>
+</figure>
+<script>
+  import {route,initial} from './streets.js'
+  const map=document.querySelector<HTMLButtonElement>('#routes .map')!
+  const city=map.querySelector<SVGGElement>('#city')!
+  const trace=city.querySelector<SVGPathElement>('#trace')!
+  const trail=city.querySelector('#trail')!
+  const pin=city.querySelector('#pin')!
+  const distance=map.querySelector('.distance b')!
+  const stops=[[420,288],[180,48],[480,336],[360,96],initial]
+  let index=0
+  function change([x,y]:number[]){
+    const next=route(x,y)
+    trace.setAttribute('d',next.path)
+    pin.setAttribute('transform','translate('+next.end+') rotate(12)')
+    distance.textContent=next.length
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const length=trace.getTotalLength()
+      trail.animate([{strokeDashoffset:length,strokeDasharray:String(length)},{strokeDashoffset:0,strokeDasharray:String(length)}],{duration:360,easing:'ease-out'})
+      pin.animate([{translate:'0 -9px'},{translate:'0 0'}],{duration:220,easing:'ease-out'})
+    }
+  }
+  map.onclick=e=>{
+    if(!e.detail){change(stops[index++%stops.length]);return}
+    const matrix=city.getScreenCTM()
+    if(!matrix)return
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+    change([point.x,point.y])
+  }
+  document.querySelector<HTMLButtonElement>('#routes .reset')!.onclick=()=>{index=0;change(initial)}
+</script>
+<style>
+  figure{margin:0;min-width:0}
+  button{padding:0;border:0;background:none;color:#103a32;cursor:pointer}
+  button:focus-visible{outline:3px solid #b25900;outline-offset:4px}
+  .map{width:100%;display:block;position:relative;cursor:crosshair}
+  svg{display:block;width:100%;height:auto;border-radius:6px}
+  .distance{position:absolute;bottom:5%;left:4%;padding:6px 12px;background:#103a32;color:#faf9f3;font:500 13px/1.5 Consolas,monospace;border-radius:3px}
+  figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#386152}
+  .reset{font:24px/1 Arial,sans-serif;width:40px;height:42px;flex:none}
+  .reset:hover{color:#006e56}
+  @media(max-width:550px){figcaption{font-size:12px}.distance{font-size:11px;padding:4px 9px}}
+</style>
