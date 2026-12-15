@@ -50,14 +50,18 @@ for(const sign of [1,-1])for(let i=0;i<52;i++){
  if(i<37)disc(x,y+26,10,6)
 }
 for(let i=0;i<60;i++){const x=rand(W);disc(x,149+rand(5),6+rand(8),6)}
-const ink=colors.map(()=>'')
-for(let y=0;y<H;y++)for(let x=0;x<W;){let j=x+1,c=pixels[y][x];while(j<W&&pixels[y][j]===c)j++;if(c>=0)ink[c]+='M'+x+' '+y+'h'+(j-x)+'v1H'+x+'Z';x=j}
+import sharp from 'sharp'
+const palette=colors.map(c=>Buffer.from(c.slice(1)+'ff','hex'))
+const blank=Buffer.alloc(4)
+const raw=Buffer.concat(pixels.flat().map(i=>palette[i]??blank))
+const png=await sharp(raw,{raw:{width:W,height:H,channels:4}}).png({palette:true}).toBuffer()
 ---
-<svg viewBox="0 0 232 144" role="img" aria-label="Ponte Estaiada de Teresina sobre o rio Poti ao pôr do sol, em pixel art" shape-rendering="crispEdges">
- {ink.map((d,i)=><path d={d} fill={colors[i]}/>)}
+<div class="scene">
+<img width="232" height="144" src={'data:image/png;base64,'+png.toString('base64')} alt="Ponte Estaiada de Teresina sobre o rio Poti ao pôr do sol, em pixel art"/>
+<svg viewBox="0 0 232 144" aria-hidden="true" shape-rendering="crispEdges">
  <path class="birds" fill="none" stroke="#164a41" stroke-width="1.2" d="M64 43h2v1h1v1h1v-1h1v-1h2m5-6h2v1h1v1h1v-1h1v-1h2m-4 13h2v1h2v-1h2"/>
-</svg>
+</svg></div>
 <style>
-svg{display:block;width:100%}
+.scene{position:relative}img{width:100%;height:auto;image-rendering:pixelated;display:block}svg{position:absolute;inset:0;width:100%}
 @media(prefers-reduced-motion:no-preference){.birds{animation:glide 10s ease-in-out infinite alternate}@keyframes glide{to{transform:translate(13px,-6px)}}}
 </style>

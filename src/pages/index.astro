@@ -24,7 +24,7 @@ const roles=[
 <body id="topo">
 <main>
 <header>
-<a href="#topo" class="brand" aria-label="Rafael Oliveira, início">ro<span>.</span></a>
+<a href="#topo" class="brand" aria-label="ro. Rafael Oliveira, início">ro<span>.</span></a>
 <nav aria-label="Navegação principal">
 <a href="#projetos">Projetos</a><a href="#experiencia">Experiência</a><a href="#contato">Contato</a>
 </nav>
@@ -45,7 +45,7 @@ const roles=[
 {projects.map(([name,type,title,text,tech,imgs,url],i)=><article>
 <div class={'media m'+i}>{imgs.map((image,index)=>
 <button aria-label={'Ampliar imagem de '+name+' '+(index+1)}>
-<img loading="lazy" src={'./'+image+'.webp'} width={[520,375,1564,1561][i]} height={[924,740,1006,1008][i]} alt={name==='Aurelia'?'Interface da Aurelia com conversa desfocada':name+' — tela '+(index+1)}/>
+<img loading="lazy" src={'./'+image+'-preview.webp'} data-large={'./'+image+'.webp'} width={[520,375,1564,1561][i]} height={[924,740,1006,1008][i]} alt={name==='Aurelia'?'Interface da Aurelia com conversa desfocada':name+' — tela '+(index+1)}/>
 </button>)}</div>
 <div class="caption"><span>{type}</span><h3>{name}</h3><strong>{title}</strong>
 <p>{text}</p><div class="tech">{tech}</div>
@@ -57,12 +57,12 @@ const roles=[
 </main><dialog aria-label="Imagem ampliada"><button aria-label="Fechar">×</button><img alt=""/></dialog>
 <script is:inline>
 const modal=document.querySelector('dialog');
-document.querySelectorAll('.media button').forEach(b=>b.onclick=()=>{const src=b.querySelector('img'),img=modal.querySelector('img');img.src=src.src;img.alt=src.alt;modal.showModal()});
+document.querySelectorAll('.media button').forEach(b=>b.onclick=()=>{const src=b.querySelector('img'),img=modal.querySelector('img');img.src=src.dataset.large;img.alt=src.alt;modal.showModal()});
 modal.onclick=()=>modal.close();
 </script>
 <style>
-@font-face{font-family:Manrope;src:url('./sans.woff2') format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:Newsreader;src:url('./serif.woff2') format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url('./sans.woff2') format('woff2');font-weight:200 800;font-display:optional}
+@font-face{font-family:Newsreader;src:url('./serif.woff2') format('woff2');font-style:italic;font-weight:200 800;font-display:optional}
 *{box-sizing:border-box}
 body{margin:0;background:#faf9f3;color:#102f28;font:500 16px/1.6 Manrope,Arial,sans-serif}
 main{width:min(1170px,89%);margin:auto}
